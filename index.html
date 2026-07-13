@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>MC Logística</title>
-
   <!-- PWA / Home screen -->
   <meta name="theme-color" content="#1a3a5c">
   <meta name="mobile-web-app-capable" content="yes">
@@ -12,12 +11,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="MC Logística">
   <meta name="application-name" content="MC Logística">
-
   <!-- Icono (deben existir estos PNG en el repo) -->
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="icon" type="image/png" href="./icon-192.png">
   <link rel="manifest" href="./manifest.json">
-
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -33,8 +30,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 26px;
+      gap: 22px;
       padding: 32px;
+      text-align: center;
     }
     .logo {
       width: 132px;
@@ -62,7 +60,7 @@
       font-weight: 600;
       letter-spacing: 1.5px;
       text-transform: uppercase;
-      margin-top: -16px;
+      margin-top: -14px;
     }
     .spinner {
       width: 26px;
@@ -73,19 +71,26 @@
       animation: spin .7s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .manual {
+    .abrir {
       display: none;
-      margin-top: 8px;
       background: #fff;
       color: #1a3a5c;
       border: none;
       border-radius: 12px;
-      padding: 13px 24px;
-      font-size: 14px;
+      padding: 14px 30px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
     }
+    .tip {
+      display: none;
+      max-width: 320px;
+      color: rgba(255,255,255,.7);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .tip b { color: #fff; }
   </style>
 </head>
 <body>
@@ -94,32 +99,46 @@
          onerror="this.style.display='none'">
     <div class="nombre">MC Logística</div>
     <div class="sub">WMS v2.0</div>
+
     <div class="spinner" id="spinner"></div>
-    <a class="manual" id="manual" href="#">Abrir el sistema</a>
+
+    <a class="abrir" id="abrir" href="#">Abrir el sistema</a>
+
+    <div class="tip" id="tip">
+      Para tenerlo como app con el icono de la empresa:
+      toca <b>Compartir</b> y luego <b>“Agregar a inicio”</b>.
+    </div>
   </div>
 
   <script>
     // ====================================================================
-    //  PEGA AQUÍ LA URL DE TU WMS (la que termina en /exec)
+    //  URL del WMS (la que termina en /exec)
     // ====================================================================
     var WMS_URL = "https://script.google.com/a/macros/s/AKfycbycAyw8hofk21krVQUqvUiaVIQshDs-exVjj8NrDh1JRE26CiP6p-3Zp91l7Kz4l5Na6w/exec";
 
-    // Botón manual de respaldo (por si el redirect tarda o falla)
-    document.getElementById('manual').href = WMS_URL;
+    var abrirBtn = document.getElementById('abrir');
+    var spinner  = document.getElementById('spinner');
+    var tip      = document.getElementById('tip');
+    abrirBtn.href = WMS_URL;
 
-    // Redirección: breve instante para que el logo se vea y para que
-    // iOS capture el ícono al "Añadir a pantalla de inicio".
-    setTimeout(function () {
-      window.location.replace(WMS_URL);
-    }, 600);
+    // ¿Se abrió desde el icono de la pantalla de inicio (modo app)?
+    var esApp =
+      (window.navigator.standalone === true) ||
+      (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 
-    // Si a los 3.5s seguimos aquí, mostramos el botón manual.
-    setTimeout(function () {
-      var s = document.getElementById('spinner');
-      var m = document.getElementById('manual');
-      if (s) s.style.display = 'none';
-      if (m) m.style.display = 'inline-block';
-    }, 3500);
+    if (esApp) {
+      // Ya está instalada: entramos directo al WMS.
+      setTimeout(function () {
+        window.location.replace(WMS_URL);
+      }, 400);
+    } else {
+      // Abierto en el navegador: NO redirigimos automáticamente.
+      // Así el usuario puede "Agregar a inicio" y iOS captura el icono
+      // correcto (apple-touch-icon), en vez del icono de Google.
+      spinner.style.display = 'none';
+      abrirBtn.style.display = 'inline-block';
+      tip.style.display = 'block';
+    }
   </script>
 </body>
 </html>
